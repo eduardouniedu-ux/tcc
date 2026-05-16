@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard TCC - Farmácia (Final)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --vinho: #420202;
+            --gold: #d4af37;
+            --dark-bg: #070707;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--dark-bg);
+            color: #f3f4f6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .premium-bg {
+            background-image: 
+                radial-gradient(circle at 0% 0%, #300101 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, #1a1a1a 0%, transparent 30%);
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-link {
+            transition: all 0.3s;
+            cursor: pointer;
+            border-radius: 12px;
+            color: #888;
+        }
+
+        .sidebar-link.active {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            box-shadow: inset 0 0 10px rgba(212, 175, 55, 0.05);
+        }
+
+        .section-view { display: none; opacity: 0; transform: translateY(10px); }
+        .section-view.active { 
+            display: block; 
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .roteiro-item {
+            border-left: 3px solid var(--gold);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--gold), #aa8a2e);
+            color: #000;
+            font-weight: 700;
+            border-radius: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-action:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+        }
+
+        .timer-display {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -2px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--vinho); border-radius: 10px; }
+    </style>
+</head>
+<body class="premium-bg">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- Sidebar Moderna -->
+        <aside class="w-full lg:w-72 lg:h-screen sticky top-0 bg-[#0a0a0a] border-r border-white/5 p-6 flex flex-col z-50">
+            <div class="flex items-center gap-3 mb-10 pb-6 border-b border-white/5">
+                <div class="w-10 h-10 bg-gradient-to-tr from-[#600202] to-[#300101] rounded-xl flex items-center justify-center border border-gold/30">
+                    <i class="fas fa-graduation-cap text-gold"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tight">TCC Farmácia</h1>
+                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Dashboard Pro</span>
+                </div>
+            </div>
+
+            <nav class="space-y-1.5 flex-1 overflow-y-auto">
+                <div onclick="switchTab('overview')" id="nav-overview" class="sidebar-link active p-3 flex items-center gap-3"><i class="fas fa-layer-group w-5"></i> Visão Geral</div>
+                <div class="pt-4 pb-2 text-[10px] text-gray-600 font-bold uppercase tracking-widest px-3">Apresentadores</div>
+                <div onclick="switchTab('julia')" id="nav-julia" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-user-circle w-5"></i> Julia Agnes</div>
+                <div onclick="switchTab('eduardo')" id="nav-eduardo" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-user-circle w-5"></i> Eduardo Krelling</div>
+                <div onclick="switchTab('emanuele')" id="nav-emanuele" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-user-circle w-5"></i> Emanuele Mierro</div>
+                <div class="pt-4 pb-2 text-[10px] text-gray-600 font-bold uppercase tracking-widest px-3">Ferramentas</div>
+                <div onclick="switchTab('timer')" id="nav-timer" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-clock w-5"></i> Controle de Tempo</div>
+                <div onclick="switchTab('slides')" id="nav-slides" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-desktop w-5"></i> Miniaturas Slides</div>
+                <div onclick="switchTab('checklist')" id="nav-checklist" class="sidebar-link p-3 flex items-center gap-3"><i class="fas fa-tasks w-5"></i> Checklist Final</div>
+            </nav>
+
+            <div class="mt-6 p-4 glass-card border-gold/20">
+                <p class="text-[10px] text-gold font-bold uppercase mb-1">Status do Trio</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium">Sincronizados</span>
+                    <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Área Principal -->
+        <main class="flex-1 p-6 lg:p-12 overflow-y-auto">
+
+            <!-- VISÃO GERAL -->
+            <section id="view-overview" class="section-view active">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">Dashboard de Apresentação</h2>
+                        <p class="text-gray-400 mt-1">Bem-vindos à central estratégica do TCC de Farmácia.</p>
+                    </div>
+                    <div class="px-4 py-2 bg-vinho/30 border border-gold/20 rounded-full text-gold text-xs font-bold">
+                        Data: Maio 2024
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    <div class="glass-card p-6">
+                        <span class="text-[10px] text-gray-500 uppercase font-black">Tempo Total</span>
+                        <h3 class="text-2xl font-bold text-gold mt-1">18:00 min</h3>
+                    </div>
+                    <div class="glass-card p-6">
+                        <span class="text-[10px] text-gray-500 uppercase font-black">Slides</span>
+                        <h3 class="text-2xl font-bold text-white mt-1">20 Slides</h3>
+                    </div>
+                    <div class="glass-card p-6">
+                        <span class="text-[10px] text-gray-500 uppercase font-black">Dificuldade</span>
+                        <h3 class="text-2xl font-bold text-white mt-1">Intermédia</h3>
+                    </div>
+                    <div class="glass-card p-6">
+                        <span class="text-[10px] text-gray-500 uppercase font-black">Preparação</span>
+                        <h3 class="text-2xl font-bold text-green-500 mt-1">100%</h3>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 border-l-4 border-l-gold">
+                    <h4 class="text-gold text-xs font-black uppercase tracking-tighter mb-4">Título do Trabalho</h4>
+                    <h3 class="text-2xl font-bold leading-tight">Influência do uso de esteroides anabolizantes no desenvolvimento de acne e oleosidade cutânea em praticantes de atividade física.</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8 border-t border-white/5 pt-8">
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-2">Objetivo</p>
+                            <p class="text-sm">Avaliar a correlação entre uso de EAA e patologias dermatológicas severas.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-2">Resultado</p>
+                            <p class="text-sm">43% de incidência de acne e alterações hormonais significativas.</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-2">Conclusão</p>
+                            <p class="text-sm">Urgência de intervenção farmacêutica em academias e centros estéticos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- JULIA AGNES -->
+            <section id="view-julia" class="section-view">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-20 h-20 bg-vinho rounded-2xl flex items-center justify-center text-3xl border border-gold/30">👩‍🎓</div>
+                    <div>
+                        <h2 class="text-3xl font-bold">Julia Agnes de Sousa</h2>
+                        <span class="bg-gold/10 text-gold text-[10px] font-black px-3 py-1 rounded-full uppercase">Parte 1 (Slides 1-7)</span>
+                    </div>
+                </div>
+                <div class="space-y-6" id="script-julia-container"></div>
+            </section>
+
+            <!-- EDUARDO KRELLING -->
+            <section id="view-eduardo" class="section-view">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-20 h-20 bg-vinho rounded-2xl flex items-center justify-center text-3xl border border-gold/30">👨‍🎓</div>
+                    <div>
+                        <h2 class="text-3xl font-bold">Eduardo Krelling E. Bernes</h2>
+                        <span class="bg-gold/10 text-gold text-[10px] font-black px-3 py-1 rounded-full uppercase">Parte 2 (Slides 8-14)</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    <div class="xl:col-span-2 space-y-6" id="script-eduardo-container"></div>
+                    <div class="space-y-6">
+                        <div class="glass-card p-6 border-l-4 border-blue-500">
+                            <h4 class="font-bold text-sm mb-4">Possíveis Perguntas</h4>
+                            <p class="text-xs text-gray-400 italic mb-4">"Eduardo, como a revisão definiu o conceito de 'abordagem quali-quantitativa' neste contexto?"</p>
+                            <button class="w-full py-2 bg-white/5 rounded-lg text-[10px] font-bold uppercase">Ver Resposta Sugerida</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EMANUELE MIERRO -->
+            <section id="view-emanuele" class="section-view">
+                <div class="flex items-center gap-6 mb-10">
+                    <div class="w-20 h-20 bg-vinho rounded-2xl flex items-center justify-center text-3xl border border-gold/30">👩‍🎓</div>
+                    <div>
+                        <h2 class="text-3xl font-bold">Emanuele Mierro Streit</h2>
+                        <span class="bg-gold/10 text-gold text-[10px] font-black px-3 py-1 rounded-full uppercase">Parte 3 (Slides 15-20)</span>
+                    </div>
+                </div>
+                <div class="space-y-6" id="script-emanuele-container"></div>
+            </section>
+
+            <!-- CONTROLE DE TEMPO -->
+            <section id="view-timer" class="section-view">
+                <h2 class="text-3xl font-bold mb-10">Cronómetro de Ensaio</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="glass-card p-12 flex flex-col items-center justify-center text-center">
+                        <span class="text-gray-500 uppercase text-xs font-bold mb-4 tracking-widest">Tempo Decorrido</span>
+                        <div class="text-9xl font-bold timer-display mb-10" id="timer-text">00:00</div>
+                        <div class="flex gap-4">
+                            <button onclick="toggleTimer()" id="timer-btn" class="btn-action px-10 py-4 flex items-center gap-2"><i class="fas fa-play"></i> INICIAR</button>
+                            <button onclick="resetTimer()" class="bg-white/5 border border-white/10 px-10 py-4 rounded-xl hover:bg-white/10 transition-all font-bold">RESET</button>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="glass-card p-6">
+                            <h4 class="font-bold text-sm mb-6 flex items-center gap-2 text-gold"><i class="fas fa-chart-line"></i> Meta por Orador</h4>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between text-xs mb-2"><span>Julia Agnes</span> <span class="font-bold">07:00 min</span></div>
+                                    <div class="h-2 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gold w-[39%]"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-2"><span>Eduardo Krelling</span> <span class="font-bold">06:00 min</span></div>
+                                    <div class="h-2 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gold w-[33%]"></div></div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs mb-2"><span>Emanuele Mierro</span> <span class="font-bold">05:00 min</span></div>
+                                    <div class="h-2 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gold w-[28%]"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDES -->
+            <section id="view-slides" class="section-view">
+                <h2 class="text-3xl font-bold mb-8">Miniaturas dos Slides</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-4" id="slides-grid-container"></div>
+            </section>
+
+            <!-- CHECKLIST -->
+            <section id="view-checklist" class="section-view">
+                <h2 class="text-3xl font-bold mb-8">Preparação Final</h2>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <div class="glass-card p-5 flex items-center gap-4 cursor-pointer hover:bg-white/5 group">
+                        <input type="checkbox" class="w-6 h-6 rounded border-gold bg-transparent text-gold focus:ring-0">
+                        <span class="text-lg font-medium group-hover:text-gold transition-colors">Testar apresentação no local (Formato PDF e PPTX)</span>
+                    </div>
+                    <div class="glass-card p-5 flex items-center gap-4 cursor-pointer hover:bg-white/5 group">
+                        <input type="checkbox" class="w-6 h-6 rounded border-gold bg-transparent text-gold focus:ring-0">
+                        <span class="text-lg font-medium group-hover:text-gold transition-colors">Verificar passador de slides e laser</span>
+                    </div>
+                    <div class="glass-card p-5 flex items-center gap-4 cursor-pointer hover:bg-white/5 group">
+                        <input type="checkbox" class="w-6 h-6 rounded border-gold bg-transparent text-gold focus:ring-0">
+                        <span class="text-lg font-medium group-hover:text-gold transition-colors">Cronometrar última apresentação em conjunto (Meta: 18 min)</span>
+                    </div>
+                    <div class="glass-card p-5 flex items-center gap-4 cursor-pointer hover:bg-white/5 group">
+                        <input type="checkbox" class="w-6 h-6 rounded border-gold bg-transparent text-gold focus:ring-0">
+                        <span class="text-lg font-medium group-hover:text-gold transition-colors">Preparar respostas para as 3 perguntas prováveis</span>
+                    </div>
+                    <div class="glass-card p-10 bg-vinho/20 border-gold/40 text-center mt-10">
+                        <i class="fas fa-trophy text-gold text-5xl mb-4"></i>
+                        <h3 class="text-2xl font-bold">Nota 10 à Vista!</h3>
+                        <p class="text-gray-400 mt-2">A confiança vem do domínio. Vocês conhecem o tema melhor que ninguém.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Dados do Roteiro (Slide por Slide conforme solicitado)
+        const scripts = {
+            julia: [
+                { id: 1, title: "Capa", text: "Boa noite/bom dia a todos. Nós somos Eduardo, Emanuele e Julia, acadêmicos do curso de Farmácia, e iremos apresentar nosso trabalho sobre a influência do uso de esteroides anabolizantes no desenvolvimento de acne e oleosidade cutânea em praticantes de atividade física.", kw: "Apresentação inicial", tip: "Voz firme, olhar para o centro." },
+                { id: 2, title: "Contextualização", text: "Atualmente, o uso de esteroides anabolizantes vem crescendo principalmente entre jovens adultos, praticantes de musculação e fisiculturistas. Grande parte desse aumento está relacionada à pressão estética, influência das redes sociais e busca por resultados rápidos no desempenho físico e aparência corporal.", kw: "Redes sociais e Estética", tip: "Destaque a 'pressão estética'." },
+                { id: 3, title: "Problema", text: "O problema é que muitas pessoas utilizam essas substâncias sem acompanhamento profissional e sem conhecimento adequado sobre os riscos. Com isso, os efeitos adversos acabam sendo banalizados, principalmente as alterações dermatológicas.", kw: "Banalização dos riscos", tip: "Tom de alerta clínico." },
+                { id: 4, title: "Alterações Dermatológicas", text: "Entre as principais alterações observadas estão acne inflamatória, aumento da oleosidade, estrias, foliculite e alopecia androgenética. Os estudos mostram que aproximadamente 43% dos usuários de EAA apresentam acne.", kw: "43% de incidência", tip: "Aponte para os dados no slide." },
+                { id: 5, title: "Locais mais Acometidos", text: "As lesões aparecem principalmente em regiões com maior concentração de glândulas sebáceas, como face, dorso, ombros e tórax. Além disso, as lesões podem evoluir para quadros inflamatórios importantes e deixar cicatrizes.", kw: "Face, Dorso e Tórax", tip: "Mencione a gravidade das cicatrizes." },
+                { id: 6, title: "Fisiopatologia", text: "Os esteroides anabolizantes aumentam a ação androgênica no organismo. Isso estimula as glândulas sebáceas, causando hipertrofia glandular e aumento da produção de sebo.", kw: "Hipertrofia Glandular", tip: "Use um tom mais técnico aqui." },
+                { id: 7, title: "Progressão da Acne", text: "Com o excesso de sebo ocorre obstrução dos folículos, favorecendo a proliferação da bactéria Cutibacterium acnes. Como consequência, ocorre intensificação da inflamação e desenvolvimento da acne.", kw: "C. Acnes e Inflamação", tip: "Transição suave para o Eduardo." }
+            ],
+            eduardo: [
+                { id: 8, title: "Consequências", text: "Essas alterações podem evoluir para formas mais graves de acne, causando dor intensa, cicatrizes permanentes e impacto psicológico significativo. Isso compromete diretamente a qualidade de vida dos usuários.", kw: "Qualidade de Vida", tip: "Foco no impacto psicológico." },
+                { id: 9, title: "Objetivo Geral", text: "O objetivo geral do nosso estudo foi analisar a relação entre o uso de esteroides anabolizantes e o desenvolvimento de acne, oleosidade cutânea e alterações dermatológicas.", kw: "Análise da relação", tip: "Leia com clareza e autoridade." },
+                { id: 10, title: "Objetivos Específicos", text: "Como objetivos específicos, buscamos identificar as principais alterações dermatológicas associadas aos EAA, avaliar a prevalência da acne e compreender os mecanismos fisiopatológicos envolvidos.", kw: "Mecanismos e Prevalência", tip: "Mantenha o ritmo constante." },
+                { id: 11, title: "Metodologia", text: "Nosso estudo foi realizado por meio de uma revisão integrativa da literatura, com abordagem quali-quantitativa. As bases utilizadas foram PubMed, SciELO, Europe PMC e Wiley Online Library.", kw: "Revisão Integrativa", tip: "Destaque o rigor científico." },
+                { id: 12, title: "Estratégia de Busca", text: "Foram utilizadas palavras-chave relacionadas aos esteroides anabolizantes, acne e efeitos dermatológicos. Inicialmente foram encontrados 86 estudos, porém apenas 7 atenderam aos critérios estabelecidos para a revisão.", kw: "Seleção rigorosa (86 para 7)", tip: "Mostre confiança nos números." },
+                { id: 13, title: "Resultados", text: "Os resultados demonstraram associação significativa entre o uso de EAA e o desenvolvimento de acne e aumento da oleosidade cutânea. Além disso, os usuários apresentaram maior gravidade das lesões inflamatórias.", kw: "Associação significativa", tip: "Destaque a palavra 'Gravidade'." },
+                { id: 14, title: "Resultados Clínicos", text: "As manifestações variaram desde quadros leves, como seborreia e comedões, até formas graves, como acne conglobata e acne fulminante.", kw: "Acne Fulminante", tip: "Finalize a seção com firmeza clínica." }
+            ],
+            emanuele: [
+                { id: 15, title: "Discussão", text: "A discussão mostrou que a acne induzida por EAA possui origem multifatorial. Os principais fatores envolvidos são hiperatividade sebácea, obstrução folicular, proliferação bacteriana e resposta inflamatória exacerbada.", kw: "Multifatorial", tip: "Voz analítica e calma." },
+                { id: 16, title: "Manifestações Graves", text: "Nos casos mais graves, os pacientes podem apresentar nódulos, cistos, lesões ulceradas e dor intensa. Além disso, o uso contínuo dos anabolizantes pode dificultar o tratamento e aumentar o risco de cicatrizes permanentes.", kw: "Risco de cicatrizes", tip: "Destaque a dificuldade de tratamento." },
+                { id: 17, title: "Impactos Clínicos e Sociais", text: "Além dos impactos físicos, as alterações dermatológicas também afetam autoestima, imagem corporal e qualidade de vida. Muitas vezes, o uso estético dessas substâncias gera exatamente o efeito contrário ao desejado.", kw: "Paradoxo estético", tip: "Faça uma pausa reflexiva aqui." },
+                { id: 18, title: "Papel do Farmacêutico", text: "O farmacêutico possui papel importante na identificação precoce dos sinais de alerta, orientação dos pacientes e educação em saúde. Além disso, pode auxiliar no encaminhamento adequado dos casos mais graves.", kw: "Identificação e Orientação", tip: "Tom de liderança profissional." },
+                { id: 19, title: "Conclusão", text: "Concluímos que o uso de esteroides anabolizantes está diretamente relacionado ao desenvolvimento de alterações dermatológicas, principalmente acne. Por isso, torna-se fundamental promover conscientização, prevenção e acompanhamento profissional adequado.", kw: "Prevenção é a chave", tip: "Fechamento forte." },
+                { id: 20, title: "Agradecimentos", text: "Gostaríamos de agradecer à nossa orientadora, familiares e amigos pelo apoio durante toda essa trajetória acadêmica. Muito obrigado pela atenção.", kw: "Gratidão final", tip: "Sorriso para a banca e convide a perguntas." }
+            ]
+        };
+
+        // Gerar interface de roteiro
+        function populateScripts() {
+            ['julia', 'eduardo', 'emanuele'].forEach(person => {
+                const container = document.getElementById(`script-${person}-container`);
+                scripts[person].forEach(slide => {
+                    const div = document.createElement('div');
+                    div.className = 'glass-card p-6 roteiro-item';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-[10px] font-black text-gold border border-gold/30 px-2 py-0.5 rounded">SLIDE ${slide.id}</span>
+                            <span class="text-xs font-bold text-white/40 uppercase">${slide.title}</span>
+                        </div>
+                        <p class="text-lg italic text-gray-200 leading-relaxed mb-6">"${slide.text}"</p>
+                        <div class="grid grid-cols-2 gap-4 border-t border-white/5 pt-4 text-[10px] uppercase font-bold">
+                            <div><span class="text-gray-500 block mb-1">Palavra-Chave</span> <span class="text-gold">${slide.kw}</span></div>
+                            <div><span class="text-gray-500 block mb-1">Dica de Performance</span> <span class="text-white">${slide.tip}</span></div>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            });
+        }
+
+        // Sistema de Abas
+        function switchTab(tabId) {
+            document.querySelectorAll('.section-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById(`view-${tabId}`).classList.add('active');
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Cronómetro
+        let timerSeconds = 0;
+        let timerInterval = null;
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.innerHTML = '<i class="fas fa-play"></i> RETOMAR';
+                btn.className = 'btn-action px-10 py-4 flex items-center gap-2 grayscale';
+            } else {
+                timerInterval = setInterval(() => {
+                    timerSeconds++;
+                    const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+                    const s = (timerSeconds % 60).toString().padStart(2, '0');
+                    document.getElementById('timer-text').innerText = `${m}:${s}`;
+                }, 1000);
+                btn.innerHTML = '<i class="fas fa-pause"></i> PAUSAR';
+                btn.className = 'btn-action px-10 py-4 flex items-center gap-2';
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 0;
+            document.getElementById('timer-text').innerText = "00:00";
+            document.getElementById('timer-btn').innerHTML = '<i class="fas fa-play"></i> INICIAR';
+            document.getElementById('timer-btn').className = 'btn-action px-10 py-4 flex items-center gap-2';
+        }
+
+        // Miniaturas de Slides
+        function populateSlidesGrid() {
+            const grid = document.getElementById('slides-grid-container');
+            for(let i=1; i<=20; i++) {
+                const div = document.createElement('div');
+                div.className = 'glass-card aspect-video flex flex-col items-center justify-center border-2 border-white/5 hover:border-gold/30 cursor-pointer group';
+                div.innerHTML = `
+                    <span class="text-3xl font-black opacity-10 group-hover:opacity-40 transition-opacity">${i}</span>
+                    <span class="text-[8px] text-gray-500 font-bold uppercase mt-1">Slide Visual</span>
+                `;
+                grid.appendChild(div);
+            }
+        }
+
+        // Início
+        window.onload = () => {
+            populateScripts();
+            populateSlidesGrid();
+        }
+    </script>
+</body>
+</html>
